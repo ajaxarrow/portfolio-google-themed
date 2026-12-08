@@ -9,6 +9,16 @@ import {getThumbImage} from "./gallery.ts";
 
 export const designs: SearchItem[] = [
   {
+    name: 'BKG',
+    title: 'Badkamer & Keuken Makelaar: homepage concept (design assignment)',
+    link: 'https://www.figma.com/proto/SLf4kgtsho6dOKhb6K4S5T/BKG-Design---Jiu-Axl-Tabilla?node-id=0-1&t=hOmNTJwN9RK8i0Ve-1',
+    id: 'bkg',
+    description: 'A homepage concept for a Dutch independent bathroom and kitchen advice service, designed for desktop, tablet and mobile in about three to four hours. It reads as a calm, trustworthy advisor, with an interactive project showcase where you tap a number to look closer.',
+    icon: figma,
+    tags: ['figma','ui/ux','design','prototype','web','mobile','responsive','landing page','home renovation'],
+    image: getThumbImage('bkg')
+  },
+  {
     name: 'Sheesh',
     title: 'Sheesh: shoe cleaning and repair app (UI design)',
     link: 'https://www.figma.com/proto/oijvNCjTjdhCSMdEQjh8lo/Sheesh?page-id=0%3A1&node-id=99-659&p=f&viewport=270%2C571%2C0.16&t=WK08MWBLG0c3XuaV-1&scaling=scale-down&content-scaling=fixed&starting-point-node-id=3%3A245',
