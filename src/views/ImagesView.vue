@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import {computed, nextTick, onMounted, ref, watch} from "vue";
 import {useRoute, useRouter} from "vue-router";
-import {galleryImages, getThumbImages} from "../data/gallery.ts";
+import {galleryImages, getImageRatio, getImageSize, getThumbImages} from "../data/gallery.ts";
 import {findEntryById, getCategoryLabel, getEntryCategory, isVisible, EntryCategory} from "../utils/entries.ts";
 import Lightbox from "../components/Lightbox.vue";
 import ResultHeader from "../components/ResultHeader.vue";
@@ -73,9 +73,6 @@ function syncLoaded() {
 onMounted(() => nextTick(syncLoaded));
 watch(activeCategory, () => nextTick(syncLoaded));
 
-// Varied placeholder heights so the grid does not look like identical blocks while loading.
-const skeletonHeight = (i: number) => [150, 210, 180, 240][i % 4] + 'px';
-
 const lightboxOpen = ref(false);
 const activeTile = ref<GalleryTile | null>(null);
 
@@ -132,7 +129,7 @@ onMounted(() => {
 
     <div v-else ref="gridRoot" class="masonry">
       <div v-for="(tile, i) in filteredPhotos" :key="`${tile.id}-${tile.index}`" class="masonry-item" v-reveal="i">
-        <div v-if="!loadedSrcs.has(tile.thumb)" class="masonry-skeleton" :style="{height: skeletonHeight(i)}" aria-hidden="true"></div>
+        <div v-if="!loadedSrcs.has(tile.thumb)" class="masonry-skeleton" :style="{aspectRatio: getImageRatio(tile.thumb)}" aria-hidden="true"></div>
         <button
             class="masonry-tile"
             :class="{ 'masonry-tile--visible': loadedSrcs.has(tile.thumb) }"
@@ -142,6 +139,8 @@ onMounted(() => {
           <img
               :src="tile.thumb"
               :alt="tile.item?.title ?? ''"
+              :width="getImageSize(tile.thumb)?.width"
+              :height="getImageSize(tile.thumb)?.height"
               loading="lazy"
               decoding="async"
               @load="markLoaded(tile.thumb)"
@@ -223,7 +222,7 @@ onMounted(() => {
 
 .masonry-skeleton{
   width: 100%;
-  height: 140px;
+  aspect-ratio: 4 / 3; /* fallback; the real ratio is set inline */
   border-radius: 16px;
   background: linear-gradient(100deg, var(--grey-100) 30%, var(--grey-200) 45%, var(--grey-100) 60%);
   background-size: 300% 100%;

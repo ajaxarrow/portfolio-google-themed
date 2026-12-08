@@ -3,7 +3,7 @@ import {computed, ref} from "vue";
 import {useRoute} from "vue-router";
 import {findEntryById, getCategoryLabel, getEntryCategory} from "../utils/entries.ts";
 import {getArticle, getReadingTime} from "../data/articles.ts";
-import {getGalleryImages, getThumbImages} from "../data/gallery.ts";
+import {getGalleryImages, getImageSize, getThumbImages} from "../data/gallery.ts";
 import avatar from "../assets/images/profile.webp";
 import Lightbox from "../components/Lightbox.vue";
 import {fadeUpOnce} from "../composables/useMotionPresets.ts";
@@ -89,7 +89,7 @@ function openLightbox(index: number) {
           allowfullscreen
       ></iframe>
     </div>
-    <img v-else-if="hero" :src="hero" :alt="article.alts?.[0] ?? entry.title" class="article-hero img-skeleton" fetchpriority="high" decoding="async" @click="openLightbox(0)"/>
+    <img v-else-if="hero" :src="hero" :alt="article.alts?.[0] ?? entry.title" class="article-hero img-skeleton" :width="getImageSize(hero)?.width" :height="getImageSize(hero)?.height" fetchpriority="high" decoding="async" @click="openLightbox(0)"/>
 
     <div
         class="article-body"
@@ -112,6 +112,8 @@ function openLightbox(index: number) {
             :key="src"
             :src="thumbs[index + 1] ?? src"
             class="filmstrip-photo img-skeleton"
+            :width="getImageSize(thumbs[index + 1] ?? src)?.width"
+            :height="getImageSize(thumbs[index + 1] ?? src)?.height"
             loading="lazy"
             decoding="async"
             :alt="article.alts?.[index + 1] ?? `${entry.title} - photo ${index + 2}`"
@@ -243,6 +245,7 @@ function openLightbox(index: number) {
 
 .article-hero{
   width: 100%;
+  height: auto;
   min-height: 220px; /* hold the space while the hero loads */
   max-height: 420px;
   object-fit: cover;

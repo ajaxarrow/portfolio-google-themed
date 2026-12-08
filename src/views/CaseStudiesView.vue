@@ -2,7 +2,7 @@
 import {computed, nextTick, onMounted, onUnmounted, ref, watch} from "vue";
 import {useRoute} from "vue-router";
 import {
-  PhArrowUp, PhArrowUpRight, PhCaretLeft, PhCaretRight, PhCheckCircle, PhEnvelopeSimple, PhMagnifyingGlassPlus, PhSparkle, PhStar,
+  PhArrowUp, PhArrowUpRight, PhCaretLeft, PhCaretRight, PhCheckCircle, PhEnvelopeSimple, PhImages, PhMagnifyingGlassPlus, PhSparkle, PhStar,
 } from "@phosphor-icons/vue";
 import Lightbox from "../components/Lightbox.vue";
 import Portrait from "../assets/images/profile-wide.webp";
@@ -11,6 +11,8 @@ import {
   caseStudies, services, speedFacts, testimonials, trackRecord, type CaseStudy,
 } from "../data/case-studies.ts";
 import {findEntryById} from "../utils/entries.ts";
+import {articles} from "../data/articles.ts";
+import {getImageSize} from "../data/gallery.ts";
 import {isReducedMotion} from "../composables/useMotionPresets.ts";
 import {scrollPageTo} from "../composables/useSmoothScroll.ts";
 import ContactForm from "../components/ContactForm.vue";
@@ -87,11 +89,17 @@ function openLightbox(study: CaseStudy, index: number) {
   lightboxOpen.value = true;
 }
 
-/* Image pack: every screenshot, in case-study order. */
-const allShots = computed(() =>
-  caseStudies.flatMap((study) => study.images.map((src, index) => ({study, src, thumb: study.thumbs[index] ?? src, index})))
+/* Image pack: one card per case study (its cover), featured first. */
+const packCards = computed(() =>
+  [...caseStudies]
+    .filter((study) => study.images.length)
+    .sort((a, b) => Number(!!b.featured) - Number(!!a.featured))
+    .map((study) => {
+      const index = study.cover ?? 0;
+      const src = study.thumbs[index] ?? study.images[index];
+      return {study, index, src, size: getImageSize(src), hasArticle: study.id in articles};
+    })
 );
-
 
 /* Time card. Filled in on the client only, so prerendered HTML never shows a stale time. */
 const STUDIO_TZ = 'Asia/Manila';
@@ -467,6 +475,8 @@ function feelingLucky() {
                       :key="study.images[imageIndex(study.id)]"
                       :src="study.images[imageIndex(study.id)]"
                       class="viewer-img"
+                      :width="getImageSize(study.images[imageIndex(study.id)])?.width"
+                      :height="getImageSize(study.images[imageIndex(study.id)])?.height"
                       :alt="`${study.name} screenshot ${imageIndex(study.id) + 1}`"
                       decoding="async"
                   />
@@ -495,7 +505,7 @@ function feelingLucky() {
               :aria-pressed="n === imageIndex(study.id)"
               @click="showImage(study, n)"
           >
-            <img :src="study.thumbs[n] ?? src" alt="" loading="lazy" decoding="async"/>
+            <img :src="study.thumbs[n] ?? src" :width="getImageSize(study.thumbs[n] ?? src)?.width" :height="getImageSize(study.thumbs[n] ?? src)?.height" alt="" loading="lazy" decoding="async"/>
           </button>
         </div>
       </div>
@@ -563,21 +573,29 @@ function feelingLucky() {
     <!-- Image pack -->
     <section class="shots" aria-labelledby="shots-heading" data-reveal>
       <div class="shots-head">
-        <h2 id="shots-heading" class="section-heading">Images for case studies</h2>
+        <h2 id="shots-heading" class="section-heading">Images</h2>
         <RouterLink to="/images" class="shots-all">View all</RouterLink>
       </div>
-      <div class="shots-strip" tabindex="0" role="group" aria-label="Screenshots from every case study">
-        <button
-            v-for="shot in allShots"
-            :key="shot.src"
-            class="shot img-skeleton"
-            :aria-label="`Enlarge ${shot.study.name} screenshot ${shot.index + 1}`"
-            @click="openLightbox(shot.study, shot.index)"
-        >
-          <img :src="shot.thumb" alt="" loading="lazy" decoding="async"/>
-          <span class="shot-caption">{{ shot.study.name }}</span>
-        </button>
-      </div>
+      <ul class="shots-grid">
+        <li v-for="card in packCards" :key="card.study.id" class="shot-card">
+          <button
+              class="shot img-skeleton"
+              :aria-label="`Enlarge ${card.study.name} screenshot`"
+              @click="openLightbox(card.study, card.index)"
+          >
+            <img :src="card.src" :alt="`${card.study.name} screenshot`" :width="card.size?.width" :height="card.size?.height" loading="lazy" decoding="async"/>
+            <span v-if="card.study.images.length > 1" class="shot-count" aria-hidden="true">
+              <PhImages size="14" weight="bold"/>{{ card.study.images.length }}
+            </span>
+          </button>
+          <p class="shot-source">
+            <img v-if="card.study.logo" :src="card.study.logo" alt="" class="shot-logo" width="16" height="16" loading="lazy" decoding="async"/>
+            <span>{{ siteLabel(card.study) }}</span>
+          </p>
+          <RouterLink v-if="card.hasArticle" :to="`/article/${card.study.id}`" class="shot-title">{{ card.study.title }}</RouterLink>
+          <button v-else class="shot-title" @click="openLightbox(card.study, card.index)">{{ card.study.title }}</button>
+        </li>
+      </ul>
     </section>
 
     <!-- Contact -->
@@ -1652,58 +1670,126 @@ function feelingLucky() {
 
 .shots-all:hover{ text-decoration: underline; }
 
-.shots-strip{
+.shots-grid{
   display: flex;
-  gap: 10px;
-  margin-top: 20px;
-  padding-bottom: 12px;
+  gap: 12px;
+  margin: 20px 0 0;
+  padding: 0 0 12px;
+  list-style: none;
   overflow-x: auto;
   scroll-snap-type: x proximity;
   scrollbar-width: thin;
   scrollbar-color: var(--grey-400) transparent;
 }
 
+.shot-card{
+  flex: 0 0 220px;
+  min-width: 0;
+  scroll-snap-align: start;
+}
+
+@media (min-width: 900px){
+  .shots-grid{
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    overflow: visible;
+  }
+  .shot-card{ flex: none; }
+  .shot-card:first-child{ grid-column: span 2; }
+}
+
 .shot{
   position: relative;
-  flex: 0 0 auto;
-  height: 180px;
-  min-width: 280px; /* reserve the slot so the strip does not jump as screenshots arrive */
+  display: block;
+  width: 100%;
+  height: 150px;
   padding: 0;
   overflow: hidden;
   border: 1px solid var(--grey-300);
   border-radius: 14px;
   background-color: var(--grey-100);
   cursor: zoom-in;
-  scroll-snap-align: start;
+  transition: border-color var(--duration-fast) var(--ease-out-quart);
 }
+
+@media (min-width: 900px){
+  .shot{ height: 168px; }
+}
+
+.shot:hover{ border-color: var(--grey-400); }
 
 .shot img{
   display: block;
-  width: auto;
+  width: 100%;
   height: 100%;
+  object-fit: cover;
+  object-position: top center;
   transition: transform 600ms var(--ease-out-expo);
 }
 
 .shot:hover img{ transform: scale(1.04); }
 
-.shot-caption{
+.shot-count{
   position: absolute;
-  left: 8px;
+  right: 8px;
   bottom: 8px;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
   padding: 2px 8px;
   border-radius: 9999px;
   background-color: var(--surface);
   color: var(--ink);
   font-size: 12px;
   font-weight: 500;
-  opacity: 0;
-  transform: translateY(4px);
-  transition: opacity var(--duration-base) var(--ease-out-quart),
-    transform var(--duration-base) var(--ease-out-quart);
 }
 
-.shot:hover .shot-caption,
-.shot:focus-visible .shot-caption{ opacity: 1; transform: none; }
+.shot-source{
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 8px 0 0;
+  color: var(--meta);
+  font-size: 12px;
+  line-height: 1.25;
+}
+
+.shot-source span{
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.shot-logo{
+  flex-shrink: 0;
+  width: 16px;
+  height: 16px;
+  border-radius: 4px;
+  object-fit: contain;
+}
+
+.shot-title{
+  display: block;
+  max-width: 100%;
+  margin-top: 2px;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.4;
+  text-align: left;
+  text-decoration: none;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.shot-title:hover{ text-decoration: underline; }
 
 /* Contact */
 .contact{
@@ -2112,6 +2198,5 @@ function feelingLucky() {
 @media (max-width: 600px){
   .answer-card{ padding: 18px; }
   .record-row{ grid-template-columns: minmax(0, 1fr); gap: 2px; }
-  .shot{ height: 132px; }
 }
 </style>

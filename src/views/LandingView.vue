@@ -7,6 +7,7 @@
   import SearchView from "./SearchView.vue";
   import {socials} from "../data/socials.ts";
   import MenuDialog from "../components/MenuDialog.vue";
+import {getImageSize} from "../data/gallery.ts";
 import ThemeToggle from "../components/ThemeToggle.vue";
   import Wordmark from "../components/Wordmark.vue";
   import {fadeUpOnce, isReducedMotion} from "../composables/useMotionPresets.ts";
@@ -143,7 +144,7 @@ import ThemeToggle from "../components/ThemeToggle.vue";
               <span class="top-result-source">{{ study.name }} · {{ study.client }}</span>
               <span class="top-result-title">{{ study.title }}</span>
             </span>
-            <img v-if="study.thumbs[0]" :src="study.thumbs[0]" alt="" class="top-result-thumb img-skeleton" width="112" height="70" loading="lazy" decoding="async">
+            <img v-if="study.thumbs[0]" :src="study.thumbs[0]" alt="" class="top-result-thumb img-skeleton" :width="getImageSize(study.thumbs[0])?.width ?? 112" :height="getImageSize(study.thumbs[0])?.height ?? 70" loading="lazy" decoding="async">
           </RouterLink>
         </section>
         <nav class="chip-row icon-reveal" :class="{ 'icon-reveal--visible': iconsRevealed }" :style="{ transitionDelay: iconRevealDelay(2) }" aria-label="Sections">

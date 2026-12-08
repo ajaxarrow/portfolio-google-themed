@@ -4,6 +4,7 @@ import {useRoute} from "vue-router";
 import Profile from '../assets/images/closeup.webp'
 import {findEntryById, getCategoryLabel, getEntryCategory} from "../utils/entries.ts";
 import {articles, getReadingTime} from "../data/articles.ts";
+import {getImageSize, getLogoImage, getThumbImage} from "../data/gallery.ts";
 
 const route = useRoute();
 const id = computed(() => route.params.id as string);
@@ -17,11 +18,35 @@ const categoryLabel = computed(() => {
 
 const readingTime = computed(() => getReadingTime(id.value));
 
+const BIOS: Record<string, string> = {
+  projects: "Builds SaaS backends, marketplaces and AI tools for startups and small teams.",
+  automation: "Automates document and compliance workflows so teams stop tracking them by hand.",
+};
+const bio = computed(() => BIOS[getEntryCategory(id.value) ?? ""] ?? "Talks and trainings on frontend development, knowledge management and API integration.");
+
+// Seeded by the current id (string hash -> LCG shuffle) so prerender and hydration agree,
+// while each article still links to a different trio. No Math.random at render.
+function seededShuffle<T>(items: T[], seed: string): T[] {
+  let state = 0;
+  for (const char of seed) state = (state * 31 + char.charCodeAt(0)) >>> 0;
+  const result = [...items];
+  for (let i = result.length - 1; i > 0; i--) {
+    state = (Math.imul(state, 1664525) + 1013904223) >>> 0;
+    const j = state % (i + 1);
+    [result[i], result[j]] = [result[j], result[i]];
+  }
+  return result;
+}
+
 const otherArticles = computed(() =>
-  Object.keys(articles)
-    .filter((articleId) => articleId !== id.value)
+  seededShuffle(Object.keys(articles).filter((articleId) => articleId !== id.value).sort(), id.value)
     .map((articleId) => findEntryById(articleId))
     .filter((item): item is NonNullable<typeof item> => !!item)
+    .slice(0, 3)
+    .map((item) => {
+      const image = getThumbImage(item.id) ?? getLogoImage(item.id);
+      return {...item, image, size: getImageSize(image)};
+    })
 );
 </script>
 
@@ -35,7 +60,7 @@ const otherArticles = computed(() =>
       </div>
     </div>
     <p class="bio-text my-4">
-      Talks and trainings on frontend development, knowledge management and API integration.
+      {{ bio }}
     </p>
     <RouterLink to="/about" class="about-link">More about Jiu Axl &rarr;</RouterLink>
 
@@ -65,8 +90,11 @@ const otherArticles = computed(() =>
           :to="`/article/${other.id}`"
           class="read-next-row"
       >
-        <p class="read-next-title">{{ other.title }}</p>
-        <p class="read-next-desc">{{ other.description }}</p>
+        <img v-if="other.image" :src="other.image" alt="" class="read-next-thumb" :width="other.size?.width ?? 56" :height="other.size?.height ?? 56" loading="lazy" decoding="async">
+        <span class="read-next-text">
+          <span class="read-next-title">{{ other.title }}</span>
+          <span class="read-next-desc">{{ other.description }}</span>
+        </span>
       </RouterLink>
     </template>
   </div>
@@ -143,7 +171,9 @@ const otherArticles = computed(() =>
 }
 
 .read-next-row{
-  display: block;
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
   padding: 10px;
   margin: 0 -10px;
   border-radius: 16px;
@@ -159,7 +189,23 @@ const otherArticles = computed(() =>
   text-decoration: underline;
 }
 
+.read-next-thumb{
+  flex-shrink: 0;
+  width: 56px;
+  height: 56px;
+  border: 1px solid var(--grey-300);
+  border-radius: 8px;
+  object-fit: cover;
+  object-position: top center;
+  background-color: var(--grey-100);
+}
+
+.read-next-text{
+  min-width: 0;
+}
+
 .read-next-title{
+  display: block;
   font-size: 14px;
   font-weight: 500;
   color: var(--google-link);
@@ -167,10 +213,10 @@ const otherArticles = computed(() =>
 }
 
 .read-next-desc{
+  display: -webkit-box;
   font-size: 12px;
   color: var(--meta);
   line-height: 1.4;
-  display: -webkit-box;
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
   overflow: hidden;

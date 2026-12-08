@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import {onMounted, ref, watch} from "vue";
+import {computed, onMounted, ref, watch} from "vue";
+import {getImageRatio} from "../data/gallery.ts";
 
 const props = withDefaults(defineProps<{
   src?: string;
@@ -13,6 +14,8 @@ const props = withDefaults(defineProps<{
   width?: number;
   height?: number;
 }>(), {fit: "cover"});
+
+const effectiveRatio = computed(() => props.ratio ?? getImageRatio(props.src));
 
 const emit = defineEmits<{ (e: "loaded"): void }>();
 
@@ -50,7 +53,7 @@ watch(() => props.src, () => {
 </script>
 
 <template>
-  <div class="skeleton-image-wrap" :style="ratio ? {aspectRatio: ratio} : undefined" :aria-busy="!loaded && !failed">
+  <div class="skeleton-image-wrap" :style="effectiveRatio ? {aspectRatio: effectiveRatio} : undefined" :aria-busy="!loaded && !failed">
     <div v-if="!loaded" class="skeleton-image-shimmer" :class="{'skeleton-image-shimmer--idle': failed}"></div>
     <img
         v-if="src"

@@ -67,9 +67,9 @@ export const articles: Record<string, ArticleEntry> = {
     accent: "googlegreen",
     youtubeId: "KvI645guDzE",
     datePublished: "2026-12",
-    keywords: ["n8n automation", "document expiration monitoring", "expiry reminders", "Google Drive", "Google Sheets", "Gmail"],
+    keywords: ["n8n automation", "document expiration monitoring", "expiry reminders", "Google Drive", "Google Sheets", "Gmail", "recursive Google Drive scanning in n8n", "n8n recursive folder scan", "n8n sub-workflow"],
     seoTitle: "Document Expiration Monitoring with n8n: Automated Expiry Reminders",
-    seoDescription: "An n8n workflow that scans Google Drive, logs expiry dates in Google Sheets and sends Gmail alerts before permits, licences and certificates expire.",
+    seoDescription: "n8n workflows that recursively scan Google Drive folders, log expiry dates in Google Sheets and send Gmail alerts before permits and licences expire.",
     bodyHtml: `
       <p>Permits, licences and certificates tend to live in Drive folders, and their expiry dates get noticed too late. This automation watches a folder and warns before anything lapses.</p>
       <p>It is built as four n8n workflows: one main Ingest workflow and three sub-workflows it calls.</p>
@@ -98,9 +98,9 @@ export const articles: Record<string, ArticleEntry> = {
   "straightline": {
     accent: "googleblue",
     datePublished: "2026-02",
-    keywords: ["customer acquisition platform", "CRM lead capture", "website form to CRM", "lead qualification automation", "Twilio SMS campaigns", "Twilio calling CRM developer"],
+    keywords: ["customer acquisition platform", "CRM lead capture", "website form to CRM", "lead qualification automation", "Twilio SMS campaigns", "Twilio SMS campaigns from a Django CRM", "Twilio calling CRM developer", "Django CRM Twilio integration"],
     seoTitle: "StraightLine: Customer Acquisition Platform and CRM | Jiu Axl Tabilla",
-    seoDescription: "How I led the initial development of StraightLine at Buzzerboy Inc.: a CRM with website form lead capture, lead automations and Twilio SMS and calling.",
+    seoDescription: "How I led the initial development of StraightLine at Buzzerboy Inc.: a Django CRM with website lead capture, lead automations, Twilio SMS campaigns and calling.",
     app: {name: "StraightLine", url: "https://www.usestraightline.com/welcome/", category: "BusinessApplication", os: "Web", org: true},
     alts: [
       "StraightLine website landing page for SaaS companies growing through AWS Marketplace",
