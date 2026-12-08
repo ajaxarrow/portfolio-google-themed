@@ -2,14 +2,15 @@ import {SearchItem} from "../interfaces/link.interface.ts";
 import {about} from "../data/about.ts";
 import {projects} from "../data/projects.ts";
 import {buzzerboyProjects} from "../data/buzzerboy-projects.ts";
+import {automations} from "../data/automations.ts";
 import {designs} from "../data/designs.ts";
 import {socialItems} from "../data/social-items.ts";
 import {isVisible} from "./entries.ts";
 import type {Router} from "vue-router";
 
-const NAV_PATHS = new Set(['', 'about', 'all', 'projects', 'designs', 'socials', 'contact', 'case-studies', 'images']);
+const NAV_PATHS = new Set(['', 'about', 'all', 'projects', 'automation', 'designs', 'socials', 'contact', 'case-studies', 'images']);
 
-const searchableEntries: SearchItem[] = [...about, ...projects, ...buzzerboyProjects, ...designs, ...socialItems];
+const searchableEntries: SearchItem[] = [...about, ...projects, ...buzzerboyProjects, ...automations, ...designs, ...socialItems];
 
 export interface SearchDestination {
   path: string;

@@ -23,7 +23,7 @@ import ThemeToggle from "../components/ThemeToggle.vue";
 
   // Clients land here first: lead with the work, keep the rest one click away.
   const topResults = caseStudies.filter((study) => study.featured);
-  const HOME_CHIPS = ['Case Studies', 'Projects', 'About Me', 'Contact'];
+  const HOME_CHIPS = ['Case Studies', 'Projects', 'Automation', 'About Me', 'Contact'];
   const homeLinks = links.filter((link) => HOME_CHIPS.includes(link.name));
 
   const searchRef = ref();

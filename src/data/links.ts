@@ -1,4 +1,4 @@
-import {PhBriefcase, PhCode, PhFigmaLogo, PhImages, PhEnvelopeSimple, PhInstagramLogo, PhTextIndent, PhUserRectangle} from "@phosphor-icons/vue";
+import {PhBriefcase, PhCode, PhFigmaLogo, PhImages, PhEnvelopeSimple, PhFlowArrow, PhInstagramLogo, PhTextIndent, PhUserRectangle} from "@phosphor-icons/vue";
 import {Link} from "../interfaces/link.interface.ts";
 
 
@@ -26,6 +26,12 @@ export const links: Link[] = [
     link: '/projects',
     color: '#3744B3',
     icon: PhCode
+  },
+  {
+    name: 'Automation',
+    link: '/automation',
+    color: '#0B8043',
+    icon: PhFlowArrow
   },
   {
     name: 'Designs',

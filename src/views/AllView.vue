@@ -7,6 +7,7 @@ import SearchLinkItem from "../components/SearchLinkItem.vue";
 import {about} from "../data/about.ts";
 import {projects} from "../data/projects.ts";
 import {buzzerboyProjects} from "../data/buzzerboy-projects.ts";
+import {automations} from "../data/automations.ts";
 import {designs} from "../data/designs.ts";
 import AccordionItem from "../components/AccordionItem.vue";
 import {overviewQuestions} from "../data/questions.ts";
@@ -21,6 +22,7 @@ const combinedLinks = [
     ...aboutItems.splice(2),
     ...projects,
     ...buzzerboyProjects,
+    ...automations,
     ...designs,
     ...socialItems,
 ].filter(isVisible)
