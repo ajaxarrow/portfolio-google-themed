@@ -17,7 +17,7 @@ export const routes: RouteRecordRaw[] = [
           path: 'about',
           name: 'about',
           component: () => import("../views/AboutView.vue"),
-          meta: {side: 'profile', title: 'About Jiu Axl Tabilla | Software Engineer, Skills, Experience & Education', description: 'About Jiu Axl R. Tabilla: full-stack software engineer in Bukidnon, Philippines. 2+ years building SaaS with Python, Django, Laravel and Vue.js. Magna Cum Laude BSIT, DIGIMC 2025 champion. Available for remote work.'}
+          meta: {side: 'profile', title: 'About Jiu Axl Tabilla | Filipino Full-Stack Developer for Hire, Bukidnon', description: 'Filipino full-stack developer Jiu Axl Tabilla, in Bukidnon near Cagayan de Oro. Hire him for freelance or remote work in Django, Laravel, React and Flutter.'}
         },
         {
           path: 'all',
@@ -29,13 +29,19 @@ export const routes: RouteRecordRaw[] = [
           path: 'projects',
           name: 'projects',
           component: () => import("../views/ProjectsView.vue"),
-          meta: {side: 'hire', h1: 'Projects by Jiu Axl Tabilla', title: 'Projects | Jiu Axl Tabilla, Full-Stack Developer Portfolio', description: 'Software projects by Jiu Axl Tabilla: Django and Laravel SaaS platforms, Vue.js web apps, REST APIs, AWS Marketplace tooling and Flutter mobile apps.'}
+          meta: {side: 'hire', h1: 'Projects by Jiu Axl Tabilla', title: 'Projects | Jiu Axl Tabilla, SaaS and Marketplace Developer in the Philippines', description: 'Projects by Jiu Axl Tabilla, a Laravel, Django and Vue developer in the Philippines: SaaS platforms, marketplaces, AI dashboards, REST APIs and Flutter apps.'}
+        },
+        {
+          path: 'automation',
+          name: 'automation',
+          component: () => import("../views/AutomationView.vue"),
+          meta: {side: 'hire', h1: 'Automation by Jiu Axl Tabilla', title: 'Automation | Jiu Axl Tabilla, n8n Automation Developer in the Philippines', description: 'AI workflow automation by Jiu Axl Tabilla, an n8n automation developer in the Philippines: document monitoring with Google Drive, Sheets and Gmail.'}
         },
         {
           path: 'case-studies',
           name: 'case-studies',
           component: () => import("../views/CaseStudiesView.vue"),
-          meta: {fullWidth: true, title: 'Case Studies | Hire Jiu Axl Tabilla, Full-Stack Developer for SaaS', description: 'Case studies from Jiu Axl Tabilla: production SaaS, compliance platforms and two-sided marketplaces. The problem, what was built, the outcome, and how to start a project.'}
+          meta: {fullWidth: true, title: 'Case Studies | Jiu Axl Tabilla, SaaS and Marketplace Developer, Philippines', description: 'Case studies by Jiu Axl Tabilla, a Philippines-based developer: SaaS, compliance and marketplace products in Laravel, Django and React. Start a project.'}
         },
         {
           path: 'designs',

@@ -31,7 +31,8 @@ const accent = (index: number) => ACCENTS[index % ACCENTS.length];
 
 // What the mock browser bar shows: the site's host, or the product name when the
 // main link is a walkthrough video rather than a site.
-const siteLabel = (study: CaseStudy) => host(study.link).includes('loom.com') ? study.name.toLowerCase() : host(study.link);
+const isInternal = (url: string) => url.startsWith('/');
+const siteLabel = (study: CaseStudy) => isInternal(study.link) || host(study.link).includes('loom.com') ? study.name.toLowerCase() : host(study.link);
 
 // Hero collage: the first screenshot of two featured studies, layered behind the
 // portrait so the first screen shows real work. Only drawn when the column is wide.
@@ -52,7 +53,7 @@ const builtViews = ref<Record<string, BuiltView>>({});
 const builtView = (id: string): BuiltView => builtViews.value[id] ?? 'solution';
 
 const activeImage = ref<Record<string, number>>({});
-const imageIndex = (id: string) => activeImage.value[id] ?? 0;
+const imageIndex = (id: string) => activeImage.value[id] ?? caseStudies.find((study) => study.id === id)?.cover ?? 0;
 
 /* Carousel: remember which way each viewer last moved so the slide travels that way. */
 const slideDir = ref<Record<string, number>>({});
@@ -332,7 +333,7 @@ function feelingLucky() {
                 <span class="browser-dots"><i></i><i></i><i></i></span>
                 <span class="hero-shot-url">{{ siteLabel(shot.study) }}</span>
               </span>
-              <img :src="shot.study.thumbs[0]" :alt="`${shot.study.name} screenshot`" width="640" height="400" loading="eager"/>
+              <img :src="shot.study.thumbs[shot.study.cover ?? 0]" :alt="`${shot.study.name} screenshot`" width="640" height="400" loading="eager"/>
               <span class="hero-shot-label">{{ shot.study.name }}</span>
             </a>
           </li>
@@ -420,12 +421,18 @@ function feelingLucky() {
 
         <ul class="study-links">
           <li>
-            <a class="study-link" :href="study.link" target="_blank" rel="noopener noreferrer">
+            <RouterLink v-if="isInternal(study.link)" class="study-link" :to="study.link">
+              {{ study.linkLabel ?? study.name }} <PhArrowUpRight size="14"/>
+            </RouterLink>
+            <a v-else class="study-link" :href="study.link" target="_blank" rel="noopener noreferrer">
               {{ study.linkLabel ?? `Visit ${host(study.link)}` }} <PhArrowUpRight size="14"/><span class="sr-only"> (opens in a new tab)</span>
             </a>
           </li>
           <li v-for="extra in study.extraLinks" :key="extra.href">
-            <a class="study-link" :href="extra.href" target="_blank" rel="noopener noreferrer">
+            <RouterLink v-if="isInternal(extra.href)" class="study-link" :to="extra.href">
+              {{ extra.label }} <PhArrowUpRight size="14"/>
+            </RouterLink>
+            <a v-else class="study-link" :href="extra.href" target="_blank" rel="noopener noreferrer">
               {{ extra.label }} <PhArrowUpRight size="14"/><span class="sr-only"> (opens in a new tab)</span>
             </a>
           </li>

@@ -66,18 +66,22 @@ export default defineConfig(({ mode }) => {
         '/404',
       ],
       onFinished() {
+        // Product pages rank above talks; the automation write-up sits in between.
+        const productIds = ['straightline', 'techrepnetwork', 'visage', 'goironfort', 'socbridge', 'saferoute', 'profit-desk']
+        const articlePriority = (id: string) => (productIds.includes(id) ? '0.8' : id === 'document-expiration-monitoring' ? '0.7' : '0.6')
         const today = new Date().toISOString().slice(0, 10)
         const pages: Array<[string, string, string]> = [
           ['/', '1.0', 'monthly'],
           ['/about', '0.9', 'monthly'],
           ['/case-studies', '0.9', 'monthly'],
           ['/projects', '0.8', 'monthly'],
+          ['/automation', '0.7', 'monthly'],
           ['/all', '0.7', 'monthly'],
           ['/designs', '0.6', 'monthly'],
           ['/contact', '0.8', 'yearly'],
           ['/socials', '0.5', 'yearly'],
           ['/images', '0.4', 'yearly'],
-          ...articleIds.map((id): [string, string, string] => [`/article/${id}`, '0.6', 'yearly']),
+          ...articleIds.map((id): [string, string, string] => [`/article/${id}`, articlePriority(id), 'yearly']),
         ]
         const urls = pages
           .map(([p, prio, freq]) => `  <url><loc>${siteUrl}${p === '/' ? '/' : p}</loc><lastmod>${today}</lastmod><changefreq>${freq}</changefreq><priority>${prio}</priority></url>`)

@@ -43,6 +43,14 @@ const aboutData = [...visibleAbout]
           :searchItem="link"
           :index="index"
       />
+      <section class="mb-7" aria-labelledby="hire-heading">
+        <h2 id="hire-heading" class="text-suggestion mb-3">Hire a full-stack developer in the Philippines</h2>
+        <VDivider class="mb-3"/>
+        <p class="hire-text">I am open to freelance projects and to remote full-time roles. I am based in Bukidnon, Mindanao, near Cagayan de Oro, on UTC+8, and I already work with a team in Canada.</p>
+        <p class="hire-text">Backends in Django and Python, or Laravel and PHP, like <RouterLink to="/article/straightline">StraightLine</RouterLink>. Frontends in Vue.js, Next.js and React, like <RouterLink to="/article/techrepnetwork">TechRepNetwork</RouterLink>. Flutter mobile apps, like <RouterLink to="/article/visage">Visage</RouterLink>.</p>
+        <p class="hire-text">I also build n8n and AI workflow automations, such as <RouterLink to="/article/document-expiration-monitoring">Document Expiration Monitoring</RouterLink>, and Twilio SMS and calling integrations. For the sites I build I do technical SEO, as on <RouterLink to="/article/socbridge">SocBridge</RouterLink> and TechRepNetwork. It is a secondary skill, not my specialty.</p>
+        <p class="hire-text">Have a project? <RouterLink to="/contact">Get in touch</RouterLink>.</p>
+      </section>
     </div>
   </div>
 </template>
@@ -60,5 +68,15 @@ const aboutData = [...visibleAbout]
 .text-suggestion{
   font-weight: 500;
   font-size: 20px;
+}
+
+.hire-text{
+  margin-bottom: 12px;
+  line-height: 1.6;
+}
+
+.hire-text a{
+  color: var(--googleblue);
+  text-decoration: underline;
 }
 </style>

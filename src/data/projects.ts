@@ -36,8 +36,9 @@ export const projects: SearchItem[] = [
   {
     name: 'Profit Desk',
     title: 'Profit Desk: an AI profit dashboard for online stores',
-    link: 'https://profit-desk.netlify.app/',
+    link: 'article',
     id: 'profit-desk',
+    date: 'November 2026',
     description: 'Connects a Shopify store, calculates true profit after every cost, and runs a monitor that flags loss-making products and ad campaigns and recommends what to fix. The AI only explains numbers the engine calculated, so it cannot invent figures. A personal product, built end to end.',
     role: 'Sole developer',
     stack: ['Next.js', 'TypeScript', 'Django REST', 'Groq', 'Gemini'],
@@ -50,8 +51,9 @@ export const projects: SearchItem[] = [
   {
     name: 'SafeRoute',
     title: 'SafeRoute: weather-aware truck routing',
-    link: 'https://www.loom.com/share/9fb0d2e11e37433daaa7e9ac41e4be0f',
+    link: 'article',
     id: 'saferoute',
+    date: 'November 2026',
     description: 'Compares up to three truck routes, forecasts the weather at the moment the truck reaches each checkpoint, scores the risk by wind, rain, snow and load weight, and recommends a route. A personal product, built end to end.',
     role: 'Sole developer',
     stack: ['React', 'TypeScript', 'MapLibre', 'Django REST'],
@@ -77,8 +79,9 @@ export const projects: SearchItem[] = [
   {
     name: 'Portfolio',
     title: 'This site: a Google-style search results page',
-    link: '/',
+    link: 'article',
     id: 'portfolio',
+    date: 'May 2024',
     description: 'A portfolio built as a search results page, with a working search box, knowledge panel and People Also Ask. Designed and built by me.',
     role: 'Designer and developer',
     stack: ['Vue 3', 'TypeScript', 'Vite', 'Vuetify'],

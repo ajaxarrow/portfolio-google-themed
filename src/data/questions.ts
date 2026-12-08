@@ -14,7 +14,7 @@ const aboutQuestions: QnAItem[] = [
   },
   {
     question: "What is your tech stack?",
-    answer: "Python, Django and REST APIs on the backend, with Laravel when the project calls for it. Vue.js on the frontend, PostgreSQL for data, and AWS (Lightsail, RDS, IAM) for deployment. I also design in Figma."
+    answer: "Python, Django and REST APIs on the backend, with Laravel when the project calls for it. Vue.js and React on the frontend, Flutter for mobile, PostgreSQL for data, and AWS (Lightsail, RDS, IAM) for deployment. I also design in Figma."
   },
   {
     question: "Do you work remotely across time zones?",
@@ -31,6 +31,22 @@ const aboutQuestions: QnAItem[] = [
   {
     question: "Are you available for work?",
     answer: "Yes. I am open to full-time remote roles, freelance gigs, collaborations and part-time work."
+  },
+  {
+    question: "Do you take freelance projects?",
+    answer: `Yes. I take freelance and contract projects: web apps, backends and APIs, marketplaces, and automations. Tell me what you need on the ${link('/contact', 'contact page')} and I will say honestly whether I am the right fit.`
+  },
+  {
+    question: "Can you work as a remote software engineer from the Philippines?",
+    answer: "Yes. I am based in Bukidnon, Mindanao, near Cagayan de Oro, on UTC+8, and I already work remotely with a Canadian team. I am open to remote full-time roles as well."
+  },
+  {
+    question: "Do you build automations with n8n?",
+    answer: `Yes. I build n8n workflows, with an AI step where it helps. One example is ${link('/article/document-expiration-monitoring', 'Document Expiration Monitoring')}, which reads expiry dates from Google Drive files and sends reminders through Gmail.`
+  },
+  {
+    question: "Do you do SEO?",
+    answer: `Technical SEO for the sites I build, not as a full-time specialty. I managed SEO for ${link('/article/techrepnetwork', 'TechRepNetwork')} and worked on it for ${link('/article/socbridge', 'SocBridge')}, and this portfolio is prerendered with structured data and a sitemap.`
   },
   {
     question: "What are your strengths?",

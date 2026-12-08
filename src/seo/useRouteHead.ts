@@ -2,7 +2,8 @@ import {computed} from 'vue';
 import {useRoute} from 'vue-router';
 import {useTheme} from 'vuetify';
 import {useHead} from '@unhead/vue';
-import {findEntryById} from '../utils/entries.ts';
+import {findEntryById, getEntryCategory} from '../utils/entries.ts';
+import {getArticle} from '../data/articles.ts';
 import {getGalleryImages} from '../data/gallery.ts';
 import {aboutQuestions} from '../data/questions.ts';
 import {
@@ -95,8 +96,9 @@ export function useRouteHead() {
     if (route.name === 'article') {
       const entry = findEntryById(route.params.id as string);
       if (entry) {
-        title = `${entry.title} | Jiu Axl Tabilla`;
-        description = clip(stripHtml(entry.description));
+        const article = getArticle(entry.id);
+        title = article?.seoTitle ?? `${entry.title} | Jiu Axl Tabilla`;
+        description = article?.seoDescription ?? clip(stripHtml(entry.description));
         const hero = getGalleryImages(entry.id)[0] ?? entry.image; // full-size photo for link previews, not the 480px thumb
         if (hero) image = absoluteUrl(hero);
         ogType = 'article';
@@ -116,7 +118,7 @@ export function useRouteHead() {
         '@id': `${SITE_URL}/about#profile`,
         url: `${SITE_URL}/about`,
         name: page.value.title,
-        mainEntity: personNode,
+        mainEntity: {'@id': personId},
         isPartOf: {'@id': websiteId},
       });
       graph.push({
@@ -128,9 +130,56 @@ export function useRouteHead() {
         })),
       });
     }
+    // Every non-home page references the person and website by @id, so the nodes must be in the graph.
+    if (route.name !== 'home') graph.push(websiteNode, personNode);
+    if (route.name === 'article') {
+      const entry = findEntryById(route.params.id as string);
+      const article = entry && getArticle(entry.id);
+      if (entry && article) {
+        const url = absoluteUrl(page.value.path);
+        const appId = `${url}#app`;
+        const app = article.app;
+        const buzzerboy = {'@type': 'Organization', name: 'Buzzerboy Inc', url: 'https://www.buzzerboy.com/'};
+        graph.push({
+          '@type': article.schema ?? 'TechArticle',
+          '@id': `${url}#article`,
+          headline: clip(page.value.title.replace(/ \| Jiu Axl Tabilla$/, ''), 110),
+          description: page.value.description,
+          image: page.value.image,
+          url,
+          mainEntityOfPage: url,
+          author: {'@id': personId},
+          publisher: {'@id': personId},
+          datePublished: article.datePublished,
+          inLanguage: 'en',
+          isPartOf: {'@id': websiteId},
+          ...(app ? {about: {'@id': appId}} : {}),
+          keywords: article.keywords?.join(', '),
+        });
+        if (app) {
+          graph.push({
+            '@type': 'SoftwareApplication',
+            '@id': appId,
+            name: app.name,
+            url: app.url,
+            description: page.value.description,
+            applicationCategory: app.category,
+            operatingSystem: app.os,
+            image: page.value.image,
+            creator: app.org ? buzzerboy : {'@id': personId},
+            ...(app.org ? {contributor: {'@id': personId}} : {}),
+          });
+        }
+      }
+    }
     if (route.name !== 'home') {
       const crumbs = [{name: 'Home', url: `${SITE_URL}/`}];
-      if (route.name !== 'error404') crumbs.push({name: page.value.title.split(' | ')[0], url: `${SITE_URL}${page.value.path}`});
+      if (route.name === 'article') {
+        const id = route.params.id as string;
+        const category = getEntryCategory(id);
+        const [section, sectionPath] = category === 'automation' ? ['Automation', '/automation'] : category === 'projects' ? ['Projects', '/projects'] : ['About', '/about'];
+        crumbs.push({name: section, url: `${SITE_URL}${sectionPath}`}, {name: findEntryById(id)?.name ?? page.value.title.split(' | ')[0], url: `${SITE_URL}${page.value.path}`});
+      } else if (route.name !== 'error404') crumbs.push({name: page.value.title.split(' | ')[0], url: `${SITE_URL}${page.value.path}`});
       graph.push({
         '@type': 'BreadcrumbList',
         itemListElement: crumbs.map((c, i) => ({'@type': 'ListItem', position: i + 1, name: c.name, item: c.url})),

@@ -4,6 +4,7 @@ import {useRoute} from "vue-router";
 import {findEntryById, getCategoryLabel, getEntryCategory} from "../utils/entries.ts";
 import {getArticle, getReadingTime} from "../data/articles.ts";
 import {getGalleryImages, getThumbImages} from "../data/gallery.ts";
+import avatar from "../assets/images/profile.webp";
 import Lightbox from "../components/Lightbox.vue";
 import {fadeUpOnce} from "../composables/useMotionPresets.ts";
 
@@ -23,6 +24,10 @@ const categoryLabel = computed(() => {
   return category ? getCategoryLabel(category) : undefined;
 });
 
+const isAutomation = computed(() => getEntryCategory(id.value) === "automation");
+const isProject = computed(() => getEntryCategory(id.value) === "projects");
+const back = computed(() => isAutomation.value ? {to: '/automation', label: 'Back to Automation'} : isProject.value ? {to: '/projects', label: 'Back to Projects'} : {to: '/about', label: 'Back to About Me'});
+
 const accentVar = computed(() => `var(--${article.value?.accent ?? "googleblue"})`);
 
 const readingTime = computed(() => getReadingTime(id.value));
@@ -33,6 +38,15 @@ const bodyMotion = fadeUpOnce(120, {durationMs: 320, riseYPx: 14});
 const lightboxOpen = ref(false);
 const lightboxIndex = ref(0);
 
+// Inline figures in the body open the lightbox at their photo.
+function onBodyActivate(event: Event) {
+  const img = (event.target as HTMLElement).closest("figure img");
+  const index = img ? photos.value.indexOf(img.getAttribute("src") ?? "") : -1;
+  if (index < 0) return;
+  event.preventDefault();
+  openLightbox(index);
+}
+
 function openLightbox(index: number) {
   lightboxIndex.value = index;
   lightboxOpen.value = true;
@@ -41,30 +55,56 @@ function openLightbox(index: number) {
 
 <template>
   <article v-if="entry && article" class="article" :style="{'--accent': accentVar}">
-    <RouterLink to="/about" class="back-link">
-      <span class="back-arrow">&larr;</span> Back to About Me
+    <RouterLink :to="back.to" class="back-link">
+      <span class="back-arrow">&larr;</span> {{ back.label }}
     </RouterLink>
 
     <header class="article-header" v-motion="headerMotion">
       <h1 class="article-title">{{ entry.title }}</h1>
-      <div class="article-meta">
-        <span v-if="categoryLabel">{{ categoryLabel }}</span>
-        <span v-if="categoryLabel" class="meta-dot">&middot;</span>
-        <span v-if="entry.date">{{ entry.date }}</span>
-        <span v-if="entry.date" class="meta-dot">&middot;</span>
-        <span>{{ readingTime }} min read</span>
-        <span class="meta-dot">&middot;</span>
-        <span>Jiu Axl Tabilla</span>
+      <p class="article-subtitle">{{ entry.description }}</p>
+      <div class="article-author">
+        <img :src="avatar" alt="" class="author-avatar" width="44" height="44"/>
+        <div class="author-text">
+          <span class="author-name">Jiu Axl Tabilla</span>
+          <span class="article-meta">
+            <span v-if="entry.date">{{ entry.date }}</span>
+            <span v-if="entry.date" class="meta-dot">&middot;</span>
+            <span>{{ readingTime }} min read</span>
+            <span v-if="categoryLabel" class="meta-dot">&middot;</span>
+            <span v-if="categoryLabel">{{ categoryLabel }}</span>
+          </span>
+        </div>
       </div>
     </header>
 
     <div class="accent-rule"></div>
 
-    <img v-if="hero" :src="hero" :alt="entry.title" class="article-hero img-skeleton" fetchpriority="high" decoding="async" @click="openLightbox(0)"/>
+    <div v-if="article.youtubeId" class="article-video">
+      <iframe
+          :src="`https://www.youtube-nocookie.com/embed/${article.youtubeId}`"
+          :title="`${entry.title}: video walkthrough`"
+          loading="lazy"
+          allow="accelerometer; encrypted-media; gyroscope; picture-in-picture"
+          referrerpolicy="strict-origin-when-cross-origin"
+          allowfullscreen
+      ></iframe>
+    </div>
+    <img v-else-if="hero" :src="hero" :alt="article.alts?.[0] ?? entry.title" class="article-hero img-skeleton" fetchpriority="high" decoding="async" @click="openLightbox(0)"/>
 
-    <div class="article-body" v-motion="bodyMotion" v-html="article.bodyHtml"></div>
+    <div
+        class="article-body"
+        v-motion="bodyMotion"
+        v-html="article.bodyHtml"
+        @click="onBodyActivate"
+        @keydown.enter="onBodyActivate"
+        @keydown.space="onBodyActivate"
+    ></div>
 
-    <div v-if="filmstrip.length" class="filmstrip-section">
+    <p v-if="article.app" class="visit-link">
+      <a :href="article.app.url" target="_blank" rel="noopener noreferrer">Visit {{ article.app.name }}<span class="sr-only"> (opens in a new tab)</span> &nearr;</a>
+    </p>
+
+    <div v-if="filmstrip.length && !article.youtubeId" class="filmstrip-section">
       <p class="filmstrip-title">In photos</p>
       <div class="filmstrip">
         <img
@@ -74,7 +114,7 @@ function openLightbox(index: number) {
             class="filmstrip-photo img-skeleton"
             loading="lazy"
             decoding="async"
-            :alt="`${entry.title} - photo ${index + 2}`"
+            :alt="article.alts?.[index + 1] ?? `${entry.title} - photo ${index + 2}`"
             role="button"
             tabindex="0"
             v-reveal="index"
@@ -146,8 +186,43 @@ function openLightbox(index: number) {
   text-wrap: balance;
 }
 
+.article-subtitle{
+  font-family: 'Literata', Georgia, serif !important;
+  font-size: 20px;
+  line-height: 1.5;
+  color: var(--meta);
+  margin-bottom: 24px;
+  text-wrap: pretty;
+}
+
+.article-author{
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.author-avatar{
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.author-text{
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.author-name{
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--ink);
+}
+
 .article-meta{
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 8px;
   font-size: 14px;
@@ -178,12 +253,68 @@ function openLightbox(index: number) {
   display: block;
 }
 
-.article-body{
-  font-family: 'Satoshi', sans-serif;
+.article-video{
+  position: relative;
+  aspect-ratio: 16 / 9;
+  margin-bottom: 36px;
+  border-radius: 16px;
+  overflow: hidden;
+  border: 1px solid var(--grey-300);
+  background-color: var(--grey-300);
+}
+
+.article-video iframe{
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+
+.visit-link{
+  margin: 28px 0 0;
+  font-size: 17px;
+  font-weight: 500;
+}
+
+.visit-link a{
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.article-body :deep(*){
+  font-family: 'Literata', Georgia, serif !important;
+}
+
+.article-body :deep(figure){
+  margin: 28px 0 32px;
+}
+
+.article-body :deep(figure img){
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 12px;
+  border: 1px solid var(--grey-300);
+  cursor: zoom-in;
+}
+
+.article-body :deep(figure img:focus-visible){
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+.article-body :deep(figcaption){
+  margin-top: 10px;
+  font-size: 14px;
+  line-height: 1.4;
+  text-align: center;
+  color: var(--meta);
 }
 
 .article-body :deep(p){
-  font-size: 17px;
+  font-size: 19px;
   line-height: 1.7;
   color: var(--ink);
   margin-bottom: 20px;
@@ -192,9 +323,9 @@ function openLightbox(index: number) {
 
 .article-body :deep(h2){
   font-family: 'Literata', Georgia, serif !important;
-  font-style: italic;
-  font-weight: 500;
-  font-size: 24px;
+  font-weight: 600;
+  font-size: 26px;
+  line-height: 1.3;
   color: var(--ink);
   margin: 40px 0 16px;
   text-wrap: balance;

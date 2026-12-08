@@ -30,14 +30,15 @@ export const PERSON = {
     'Python', 'Django', 'Laravel', 'Vue.js', 'React', 'Next.js', 'TypeScript', 'JavaScript', 'PHP',
     'REST API Development', 'PostgreSQL', 'MySQL', 'AWS', 'Azure DevOps', 'Flutter', 'Figma',
     'Full-Stack Development', 'Backend Architecture', 'Database Design', 'Data Engineering',
+    'Twilio', 'n8n', 'Technical SEO', 'Workflow Automation',
   ],
 };
 
 export const DEFAULT_OG_IMAGE = `${SITE_URL}/og-image.png`;
 
-export const HOME_TITLE = 'Jiu Axl Tabilla | Full-Stack Software Engineer & Web Developer in the Philippines';
+export const HOME_TITLE = 'Jiu Axl Tabilla | Software Engineer in the Philippines, Full-Stack & Remote';
 export const HOME_DESCRIPTION =
-  'Jiu Axl R. Tabilla is a full-stack software engineer and web developer (Python, Django, Laravel, Vue.js) in Bukidnon, Philippines. Open to remote jobs, freelance and contract work. See projects, résumé and contact.';
+  'Jiu Axl Tabilla is a full-stack software engineer in the Philippines, open to freelance and remote work. A Google search themed portfolio with projects and résumé.';
 
 export function absoluteUrl(path: string): string {
   if (/^https?:\/\//.test(path)) return path;
